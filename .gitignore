@@ -1,0 +1,20 @@
+# Local
+.DS_Store
+*.local
+*.log*
+
+# Dist
+node_modules
+@mf-types
+dist/
+
+# Packages
+pnpm-lock.yaml
+package-lock.json
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+/generated/prisma

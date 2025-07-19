@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DB_URL")
+}
+
+model Orders {
+  orderId         String         @id @default(uuid()) @map("order_id")
+  userId          String         @map("user_id")
+  status          String         @default("pending")
+  totalAmount     Decimal        @map("total_amount") @db.Decimal(10, 2)
+  shippingFee     Decimal        @map("shipping_fee") @db.Decimal(10, 2)
+  paymentMethod   String         @map("payment_method") 
+  paymentStatus   String         @default("unpaid") @map("payment_status")
+  shippingStatus  String         @default("unshipped") @map("shipping_status")
+  addressId       String         @map("address_id")
+  shippingAddress OrderAddress   @relation(fields: [addressId], references: [addressId])
+  orderItems      OrderItems[]
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+  orderHistory    OrderHistory[]
+  transactions    Transactions[]
+}
+
+model OrderItems {
+  orderItemId String   @id @default(uuid()) @map("order_item_id")
+  orderId     String   @map("order_id")
+  skuId       String   @map("sku_id")
+  quantity    Int
+  price       Decimal  @db.Decimal(10, 2) // snapshot of price at purchase time
+  discount    Decimal? @db.Decimal(10, 2)
+  order       Orders   @relation(fields: [orderId], references: [orderId])
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+}
+
+model OrderAddress {
+  addressId  String   @id @default(uuid()) @map("address_id")
+  fullName   String   @map("full_name")
+  phone      String
+  street     String
+  ward       String
+  district   String
+  city       String
+  country    String
+  postalCode String?  @map("postal_code")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  Orders     Orders[]
+}
+
+model OrderHistory {
+  orderHistoryId String   @id @default(uuid()) @map("order_history_id")
+  orderId        String   @map("order_id")
+  status         String 
+  note           String?
+  createdBy      String?  @map("created_by") // admin or system user id
+  createdAt      DateTime @default(now()) @map("created_at")
+  order          Orders   @relation(fields: [orderId], references: [orderId])
+}
+
+model Transactions {
+  transactionId  String    @id @default(uuid()) @map("transaction_id")
+  orderId        String    @map("order_id")
+  paymentMethod  String    @map("payment_method")
+  status         String 
+  amount         Decimal   @db.Decimal(10, 2)
+  transactionRef String?   @map("transaction_ref") // Stripe paymentIntent.id
+  paidAt         DateTime?
+  refundedAt     DateTime? // <-- optional
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  order Orders @relation(fields: [orderId], references: [orderId])
+}
