@@ -29,11 +29,15 @@ const thirdPartyConfig = {
   KAFKA: {
     brokers: [process.env.KAFKA_BROKER || "localhost:9092"],
     clientId: process.env.KAFKA_CLIENT_ID || "ecommerce-orders",
-    topic: process.env.KAFKA_TOPIC || "events",
   },
   ELASTIC: { node: process.env.ELASTIC_URL || "http://localhost:9200", index: process.env.ELASTIC_INDEX || "orders" },
   REDIS: { url: process.env.REDIS_URL || "redis://localhost:6379" },
-  RABBIT: { url: process.env.RABBIT_URL || "amqp://localhost:5672", queue: process.env.RABBIT_QUEUE || "tasks" },
+  RABBIT: {
+    url: process.env.RABBIT_URL || "amqp://localhost:5672",
+    queue: process.env.RABBIT_QUEUE || "tasks",
+    exchange: process.env.RABBIT_EXCHANGE || "tasks_exchange",
+    prefetchCount: Number(process.env.RABBIT_PREFETCH_COUNT) || 10,
+  },
 
   STRIPE: {
     secretKey: process.env.STRIPE_SECRET_KEY || "",

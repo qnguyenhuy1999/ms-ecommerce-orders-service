@@ -1,24 +1,27 @@
-import { ensureIndex } from "./elastic";
-import { createKafkaTopic, startKafka } from "./kafka";
-import { processEvent } from "./processor";
-import { startRabbit } from "./rabbit";
+import { initElastic, shutdownElastic } from "./elastic";
+import { initKafka, shutdownKafka } from "./kafka";
+import { initRabbit, shutdownRabbit } from "./rabbit";
+import { initRedis, shutdownRedis } from "./redis";
 
-import { thirdPartyConfig } from "@config";
+import { IKafkaEvent } from "@models";
+import { kafkaService } from "@services";
 
-async function main() {
-  try {
-    // Initialize backends - ensure RabbitMQ and Elasticsearch are ready before Kafka
-    await createKafkaTopic(thirdPartyConfig.KAFKA.topic);
-
-    // Initialize RabbitMQ and Elasticsearch first
-    await Promise.all([ensureIndex(), startRabbit()]);
-
-    // Then start Kafka (which will start consuming and processing events)
-    await startKafka(processEvent);
-  } catch (error) {
-    console.error("Failed to initialize microservices:", error);
-    throw error;
-  }
+function processEvent(event: IKafkaEvent) {
+  kafkaService.onHandleKafkaEvent(event);
 }
 
-export { main, processEvent };
+async function startServices() {
+  await initRedis();
+  await initRabbit();
+  await initElastic();
+  await initKafka(processEvent);
+}
+
+async function shutdownServices() {
+  await shutdownKafka();
+  await shutdownRabbit();
+  await shutdownRedis();
+  shutdownElastic();
+}
+
+export { shutdownServices, startServices };

@@ -23,6 +23,10 @@ router.get(ORDER_URL.ORDER_DETAIL, validateRequest(orderParamSchema), (req: Requ
   orderController.getOrderDetail(req, res);
 });
 
+router.get(ORDER_URL.CURRENT_USER_ORDERS, (req: Request, res: Response<IResponseService<IOrder[] | null>>) => {
+  orderController.getUserOrders(req, res);
+});
+
 router.get(ORDER_URL.USER_ORDERS, validateRequest(userOrdersParamSchema), (req: Request, res: Response<IResponseService<IOrder[] | null>>) => {
   orderController.getUserOrders(req, res);
 });

@@ -10,8 +10,9 @@ import { ICreateOrderResponse, IOrder, IRefundResponse, IResponseService, IStrip
 import { cacheDel, cacheGet, cacheSet, indexEvent, stripe } from "@plugins";
 
 const createOrder = async (req: Request): Promise<IResponseService<ICreateOrderResponse | null>> => {
-  const { userId, items, address, paymentMethod } = req.body as {
-    userId: string;
+  const { user } = req;
+  const userId = user?.userId;
+  const { items, address, paymentMethod } = req.body as {
     items: { skuId: string; quantity: number }[];
     address: {
       street: string;
@@ -22,6 +23,7 @@ const createOrder = async (req: Request): Promise<IResponseService<ICreateOrderR
     };
     paymentMethod: string;
   };
+
   try {
     const totalAmount = await calculateTotalPrice(items);
 
@@ -130,7 +132,10 @@ const getOrderDetail = async (req: Request): Promise<IResponseService<IOrder | n
 };
 
 const getUserOrders = async (req: Request): Promise<IResponseService<IOrder[] | null>> => {
-  const { userId } = req.params;
+  const { user } = req;
+  const params = req.params;
+
+  const userId = params?.userId || user?.userId;
 
   const orders = await orderRepository.getMany({
     where: { userId },

@@ -1,11 +1,11 @@
-import { IEventReceiveCommunicationService } from "@models";
+import { IKafkaEvent } from "@models";
 
-const onHandleKafkaEvent = (event: IEventReceiveCommunicationService): void => {
-  const { type, correlationId } = event;
+const onHandleKafkaEvent = (event: IKafkaEvent): void => {
+  const { topic, correlationId, data } = event;
 
-  switch (type) {
+  switch (topic) {
     default: {
-      console.log(`Received event: ${correlationId || "unknown"} of type: ${type}`);
+      console.log(`Received event: ${correlationId || "unknown"} of type: ${topic} with data: ${JSON.stringify(data)}`);
       break;
     }
   }

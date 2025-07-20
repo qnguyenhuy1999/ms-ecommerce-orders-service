@@ -28,10 +28,6 @@
       "@enums": ["enums"],
       "@middlewares/*": ["middlewares/*"],
       "@middlewares": ["middlewares"],
-      "@migrations/*": ["migrations/*"],
-      "@migrations": ["migrations"],
-      "@models/*": ["models/*"],
-      "@models": ["models"],
       "@plugins/*": ["plugins/*"],
       "@plugins": ["plugins"],
       "@routes/*": ["routes/*"],
@@ -58,8 +54,10 @@
 
     "resolveJsonModule": true /* Include modules imported with .json extension. */,
 
-    "emitDecoratorMetadata": true /* Emit design-type metadata for decorated declarations in source files. */
+    "emitDecoratorMetadata": true /* Emit design-type metadata for decorated declarations in source files. */,
+
+    "typeRoots": ["./node_modules/@types", "./types"]
   },
-  "include": ["src", "prisma"],
+  "include": ["src", "prisma", "types/express/index.d.ts"],
   "exclude": ["scripts", "node_modules", "dist"]
 }

@@ -1,6 +1,7 @@
 const ORDER_URL = {
   ORDERS: "",
   ORDER_DETAIL: "/:orderId",
+  CURRENT_USER_ORDERS: "/user",
   USER_ORDERS: "/user/:userId",
   CANCEL_ORDER: "/:orderId/cancel",
   DELETE_ORDER: "/:orderId/delete",

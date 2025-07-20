@@ -5,7 +5,7 @@ import express from "express";
 
 import { config, corsOptions } from "@config";
 import { errorMiddleware, serverErrorMiddleware } from "@middlewares";
-import { main as initMicroservices } from "@plugins";
+import { shutdownServices, startServices } from "@plugins";
 import { orderRoutes } from "@routes";
 
 const app = express();
@@ -24,10 +24,24 @@ app.use(serverErrorMiddleware);
 
 async function startServer() {
   try {
-    await initMicroservices();
+    await startServices();
 
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
       console.log("🚀 Products Service is running on http://localhost:" + PORT);
+    });
+
+    const graceful = async (): Promise<void> => {
+      console.log("Shutting down...");
+      server.close();
+      await shutdownServices();
+      process.exit(0);
+    };
+
+    process.on("SIGINT", () => {
+      graceful().catch((err) => console.error(err));
+    });
+    process.on("SIGTERM", () => {
+      graceful().catch((err) => console.error(err));
     });
   } catch (error) {
     console.error("Failed to start server:", error);

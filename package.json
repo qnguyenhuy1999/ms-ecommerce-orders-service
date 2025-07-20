@@ -21,7 +21,7 @@
     "build": "webpack",
     "seed": "ts-node prisma/seed.ts",
     "generate": "prisma generate",
-    "migrate:run": "prisma migrate dev --name init",
+    "migrate:run": "prisma migrate dev",
     "migrate:reset": "prisma migrate reset",
     "prettier": "prettier ./src --write",
     "type-check": "tsc --noEmit",
